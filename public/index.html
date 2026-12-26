@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Media Downloader</title>
+  <style>
+    :root { --bg:#0b0d10; --card:#13171d; --line:#242b35; --text:#eef2f7; --muted:#94a3b8; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; padding:24px; }
+    .wrap { max-width:560px; margin:32px auto; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+    h1 { margin:0 0 6px; font-size:20px; }
+    p.sub { margin:0 0 18px; color:var(--muted); font-size:13px; }
+    form { display:flex; gap:8px; }
+    input { flex:1; padding:11px 12px; border-radius:10px; border:1px solid var(--line); background:#0b0d10; color:var(--text); }
+    button { padding:11px 16px; border-radius:10px; border:0; background:#eef2f7; color:#0b0d10; font-weight:600; cursor:pointer; }
+    .box { margin-top:18px; padding:14px; border-radius:10px; border:1px solid var(--line); background:#0b0d10; font-size:13px; white-space:pre-wrap; word-break:break-word; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>TikTok & IG Downloader</h1>
+    <p class="sub">Tempel link publik lalu proses lewat endpoint Vercel.</p>
+    <form id="dlForm">
+      <input id="urlInput" type="url" required placeholder="https://www.tiktok.com/..." />
+      <button type="submit">Proses</button>
+    </form>
+    <div id="output" class="box" hidden></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("dlForm");
+    const input = document.getElementById("urlInput");
+    const output = document.getElementById("output");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      output.hidden = false;
+      output.textContent = "Memproses...";
+
+      const res = await fetch("/api/resolve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: input.value.trim() }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        output.textContent = "Error: " + (data.error || "Gagal memproses.");
+        return;
+      }
+
+      output.textContent = JSON.stringify(data.raw, null, 2);
+    });
+  </script>
+</body>
+</html>
